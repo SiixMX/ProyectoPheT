@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioPlástico Lab: Síntesis Molecular Exacta | Simulación estilo PhET</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* =====================================================================
+           ESTÉTICA PHET INTERACTIVE SIMULATIONS (DARK / BLACK MODE #000000)
+           Inspirada en la arquitectura Scenery / Joist / Sun de PhET Colorado
+           ===================================================================== */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #000000;
+            color: #f8fafc;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        /* Paneles flotantes oscuros estilo PhET Sun */
+        .phet-panel {
+            background: linear-gradient(180deg, #161b26 0%, #0f131c 100%);
+            border: 2px solid #2d3748;
+            border-radius: 18px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        /* Sliders táctiles estilo PhET HSlider */
+        input[type="range"].phet-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 10px;
+            background: #1e293b;
+            border-radius: 999px;
+            outline: none;
+            border: 1.5px solid #475569;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.7);
+        }
+
+        input[type="range"].phet-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #60a5fa, #1d4ed8);
+            border: 2.5px solid #ffffff;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.8), 0 0 10px rgba(59, 130, 246, 0.5);
+            cursor: pointer;
+            transition: transform 0.1s ease;
+        }
+
+        input[type="range"].phet-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.14);
+        }
+
+        input[type="range"].phet-slider.yellow-thumb::-webkit-slider-thumb {
+            background: radial-gradient(circle at 35% 35%, #fde047, #ca8a04);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.8), 0 0 10px rgba(255, 209, 0, 0.5);
+        }
+
+        input[type="range"].phet-slider.emerald-thumb::-webkit-slider-thumb {
+            background: radial-gradient(circle at 35% 35%, #34d399, #059669);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.8), 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        input[type="range"].phet-slider.fuchsia-thumb::-webkit-slider-thumb {
+            background: radial-gradient(circle at 35% 35%, #f0abfc, #c026d3);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.8), 0 0 10px rgba(217, 70, 239, 0.5);
+        }
+
+        input[type="range"].phet-slider.orange-thumb::-webkit-slider-thumb {
+            background: radial-gradient(circle at 35% 35%, #fb923c, #ea580c);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.8), 0 0 10px rgba(255, 107, 0, 0.5);
+        }
+
+        /* Botones táctiles 3D estilo PhET RectangularPushButton */
+        .phet-push-btn {
+            position: relative;
+            border-radius: 12px;
+            font-weight: 700;
+            transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+            box-shadow: 0 4px 0 #090d16, 0 6px 12px rgba(0, 0, 0, 0.6);
+        }
+
+        .phet-push-btn:hover:not(:disabled) {
+            filter: brightness(1.08);
+        }
+
+        .phet-push-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #090d16, 0 2px 6px rgba(0, 0, 0, 0.6);
+        }
+
+        .phet-push-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* Checkbox personalizado estilo PhET */
+        .phet-checkbox {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #94a3b8;
+            border-radius: 5px;
+            background: #0f172a;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s;
+        }
+        .phet-checkbox:checked {
+            background: #ffd100;
+            border-color: #ffd100;
+        }
+        .phet-checkbox:checked::after {
+            content: '✓';
+            color: #000000;
+            font-weight: 900;
+            font-size: 14px;
+        }
+
+        /* Barra inferior Joist de PhET */
+        .phet-joist-bar {
+            background: linear-gradient(180deg, #181c26 0%, #0b0e14 100%);
+            border-top: 2px solid #2d3748;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.9);
+        }
+
+        .joist-screen-tab {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .joist-screen-tab.active {
+            transform: translateY(-4px) scale(1.06);
+            border-color: #ffd100;
+            box-shadow: 0 0 15px rgba(255, 209, 0, 0.35);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-black text-slate-100">
+
+    <!-- =====================================================================
+         ÁREA PRINCIPAL DE LA SIMULACIÓN (SCENERY STAGE)
+         ===================================================================== -->
+    <main class="flex-1 max-w-[1460px] w-full mx-auto p-2.5 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-stretch">
+
+        <!-- COLUMNA IZQUIERDA: REACTIVOS EXACTOS Y CONTROLES DE ETAPA (3 cols) -->
+        <aside class="lg:col-span-3 phet-panel p-4 flex flex-col justify-between gap-3">
+            <div>
+                <!-- Encabezado de etapa -->
+                <div class="flex items-center justify-between border-b border-slate-700/80 pb-2.5 mb-2.5">
+                    <div class="flex items-center gap-2">
+                        <span id="step-badge" class="bg-[#ffd100] text-black font-black text-xs px-2.5 py-1 rounded-md">
+                            ETAPA 1 / 5
+                        </span>
+                        <h2 id="step-short-title" class="font-extrabold text-xs sm:text-sm text-white tracking-tight">
+                            Mezcla Inicial
+                        </h2>
+                    </div>
+                </div>
+
+                <!-- Botón Rápido: Cargar Receta Exacta -->
+                <button onclick="loadExactRecipe()"
+                    class="phet-push-btn w-full mb-3 py-2 px-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white border border-emerald-300/60 text-[11px] sm:text-xs flex items-center justify-center gap-1.5">
+                    <span>⚗️</span>
+                    <span>Cargar Receta Exacta (200ml / 30g / 15ml / 15ml)</span>
+                </button>
+
+                <!-- CONTROLES DE REACTIVOS Y CONDICIONES -->
+                <div class="space-y-2.5">
+                    <!-- Control 1: Agua (200 ml) -->
+                    <div id="ctrl-water" class="bg-black/65 p-2.5 rounded-xl border border-slate-800 transition-all">
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-xs font-bold text-[#00d2ff] flex items-center gap-1.5">
+                                <span>💧</span> Agua (H₂O)
+                            </label>
+                            <span id="val-water" class="font-mono text-xs font-extrabold bg-[#00d2ff]/15 text-[#00d2ff] px-2 py-0.5 rounded border border-[#00d2ff]/40">200 ml</span>
+                        </div>
+                        <input type="range" id="slider-water" class="phet-slider" min="50" max="350" step="5" value="200" oninput="onParamChange()">
+                        <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                            <span>50 ml</span>
+                            <span class="text-sky-300 font-semibold">Óptimo: 200 ml</span>
+                            <span>350 ml</span>
+                        </div>
+                    </div>
+
+                    <!-- Control 2: Almidón (30 g) -->
+                    <div id="ctrl-starch" class="bg-black/65 p-2.5 rounded-xl border border-slate-800 transition-all">
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-xs font-bold text-[#ffd100] flex items-center gap-1.5">
+                                <span>🌽</span> Almidón (Maíz/Papa)
+                            </label>
+                            <span id="val-starch" class="font-mono text-xs font-extrabold bg-[#ffd100]/15 text-[#ffd100] px-2 py-0.5 rounded border border-[#ffd100]/40">30 g</span>
+                        </div>
+                        <input type="range" id="slider-starch" class="phet-slider yellow-thumb" min="5" max="60" step="1" value="30" oninput="onParamChange()">
+                        <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                            <span>5 g</span>
+                            <span class="text-yellow-300 font-semibold">Óptimo: 30 g</span>
+                            <span>60 g</span>
+                        </div>
+                    </div>
+
+                    <!-- Control 3: Vinagre Blanco (15 ml) -->
+                    <div id="ctrl-vinegar" class="bg-black/65 p-2.5 rounded-xl border border-slate-800 transition-all">
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-xs font-bold text-fuchsia-400 flex items-center gap-1.5">
+                                <span>🍋</span> Vinagre (CH₃COOH 5%)
+                            </label>
+                            <span id="val-vinegar" class="font-mono text-xs font-extrabold bg-fuchsia-500/15 text-fuchsia-300 px-2 py-0.5 rounded border border-fuchsia-500/40">15 ml</span>
+                        </div>
+                        <input type="range" id="slider-vinegar" class="phet-slider fuchsia-thumb" min="0" max="35" step="1" value="15" oninput="onParamChange()">
+                        <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                            <span>0 ml</span>
+                            <span class="text-fuchsia-300 font-semibold">Óptimo: 15 ml</span>
+                            <span>35 ml</span>
+                        </div>
+                    </div>
+
+                    <!-- Control 4: Glicerina Pura (15 ml) -->
+                    <div id="ctrl-glycerin" class="bg-black/65 p-2.5 rounded-xl border border-slate-800 transition-all">
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
+                                <span>🧴</span> Glicerina (C₃H₈O₃)
+                            </label>
+                            <span id="val-glycerin" class="font-mono text-xs font-extrabold bg-emerald-500/15 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/40">15 ml</span>
+                        </div>
+                        <input type="range" id="slider-glycerin" class="phet-slider emerald-thumb" min="0" max="35" step="1" value="15" oninput="onParamChange()">
+                        <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                            <span>0 ml</span>
+                            <span class="text-emerald-300 font-semibold">Óptimo: 15 ml</span>
+                            <span>35 ml</span>
+                        </div>
+                    </div>
+
+                    <!-- Control 5: Temperatura y Agitación (Etapa 3) -->
+                    <div id="ctrl-heat" class="bg-black/65 p-2.5 rounded-xl border border-slate-800 transition-all">
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-xs font-bold text-[#ff6b00] flex items-center gap-1.5">
+                                <span>🔥</span> Parrilla Térmica
+                            </label>
+                            <span id="val-temp" class="font-mono text-xs font-extrabold bg-[#ff6b00]/15 text-[#ff6b00] px-2 py-0.5 rounded border border-[#ff6b00]/40">25 °C</span>
+                        </div>
+                        <input type="range" id="slider-temp" class="phet-slider orange-thumb" min="25" max="100" step="1" value="25" oninput="onParamChange()">
+                        <div class="mt-2 flex items-center justify-between gap-2">
+                            <button id="btn-stir" onclick="toggleStirrer()"
+                                class="phet-push-btn flex-1 py-1.5 px-2.5 bg-slate-800 hover:bg-slate-700 text-white text-xs border border-slate-600 flex items-center justify-center gap-1.5">
+                                <span>🌀</span>
+                                <span id="stir-label">Agitador Magnético</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Control 6: Secado y Evaporación (Etapas 4 y 5) -->
+                    <div id="ctrl-dry" class="bg-black/65 p-2.5 rounded-xl border border-slate-800 transition-all">
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                                <span>☀️</span> Secado / Evaporación H₂O
+                            </label>
+                            <span id="val-dry" class="font-mono text-xs font-extrabold bg-amber-400/15 text-amber-300 px-2 py-0.5 rounded border border-amber-400/40">0%</span>
+                        </div>
+                        <input type="range" id="slider-dry" class="phet-slider yellow-thumb" min="0" max="100" step="1" value="0" oninput="onParamChange()">
+                        <button id="btn-stretch" onclick="triggerStretchTest()" disabled
+                            class="phet-push-btn w-full mt-2 py-1.5 px-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs border border-emerald-400 flex items-center justify-center gap-1.5">
+                            <span>🤏</span> Probar Elasticidad y Doblez
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones Anterior / Siguiente Etapa -->
+            <div class="pt-2 border-t border-slate-800 flex gap-2">
+                <button id="btn-prev-step" onclick="changeStep(state.step - 1)"
+                    class="phet-push-btn px-3 py-2 bg-slate-800 text-slate-200 border border-slate-600 text-xs">
+                    ◀ Atrás
+                </button>
+                <button id="btn-next-step" onclick="changeStep(state.step + 1)"
+                    class="phet-push-btn flex-1 py-2 bg-[#ffd100] hover:bg-yellow-300 text-black font-black border border-yellow-200 text-xs sm:text-sm">
+                    Siguiente Etapa ▶
+                </button>
+            </div>
+        </aside>
+
+        <!-- COLUMNA CENTRAL: LIENZO DUAL INTERACTIVO (LABORATORIO + LUPA MOLECULAR) (6 cols) -->
+        <section class="lg:col-span-6 phet-panel p-3 sm:p-4 flex flex-col justify-between relative">
+            <!-- Barra superior del lienzo: Opciones estilo PhET -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2">
+                    <span id="sim-status-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="stage-banner-title" class="text-xs sm:text-sm font-extrabold text-white tracking-wide">
+                        Etapa 1: Mezcla Inicial (200 ml Agua + 30 g Almidón)
+                    </span>
+                </div>
+
+                <!-- Checkboxes estilo PhET -->
+                <div class="flex items-center gap-3 bg-black/75 px-3 py-1.5 rounded-xl border border-slate-800">
+                    <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-200 cursor-pointer">
+                        <input type="checkbox" id="chk-labels" class="phet-checkbox" checked onchange="state.showLabels = this.checked">
+                        <span>Etiquetas</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-200 cursor-pointer">
+                        <input type="checkbox" id="chk-hbonds" class="phet-checkbox" checked onchange="state.showHBonds = this.checked">
+                        <span>Puentes H</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- CONTENEDOR DEL CANVAS DUAL (60 FPS) -->
+            <div id="canvas-container" class="relative w-full h-[410px] sm:h-[460px] lg:h-[500px] bg-black rounded-2xl border-2 border-slate-700 overflow-hidden shadow-inner">
+                <canvas id="phetCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+                <!-- Encabezado Vista Macroscópica -->
+                <div class="absolute top-2.5 left-2.5 bg-black/85 backdrop-blur-md px-2.5 py-1.5 rounded-xl border border-slate-700/90 text-[10px] sm:text-[11px] pointer-events-none">
+                    <div class="font-bold text-[#ffd100] uppercase tracking-wider">🧪 Vista Laboratorio</div>
+                    <div id="macro-vol-readout" class="text-slate-300 font-mono text-[10px]">Volumen total: ~230 ml</div>
+                </div>
+
+                <!-- Encabezado Lupa Molecular -->
+                <div class="absolute top-2.5 right-2.5 bg-black/85 backdrop-blur-md px-2.5 py-1.5 rounded-xl border border-[#00d2ff]/50 text-[10px] sm:text-[11px] pointer-events-none text-right">
+                    <div class="font-bold text-[#00d2ff] uppercase tracking-wider">🔬 Lupa Molecular (10⁹x)</div>
+                    <div class="text-slate-300">Dinámica atómica en vivo</div>
+                </div>
+
+                <!-- Simbología inferior dentro del canvas -->
+                <div class="absolute bottom-2 left-2 right-2 bg-black/85 backdrop-blur-md px-3 py-1.5 rounded-xl border border-slate-800 flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1 text-[10px] sm:text-[11px] pointer-events-none">
+                    <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-[#ffd100] inline-block"></i> Almidón (30g)</span>
+                    <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-[#ef4444] inline-block border border-white"></i> H₂O (200ml)</span>
+                    <span class="flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-full bg-fuchsia-500 inline-block"></i> H⁺ Vinagre (15ml)</span>
+                    <span class="flex items-center gap-1"><i class="w-3 h-1.5 rounded-full bg-emerald-400 inline-block"></i> Glicerina (15ml)</span>
+                    <span class="flex items-center gap-1"><i class="w-3 border-t-2 border-dashed border-[#00d2ff] inline-block"></i> Puente H</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- COLUMNA DERECHA: EXPLICACIÓN HUMANIZADA, BALANCE Y MEDIDORES (3 cols) -->
+        <aside class="lg:col-span-3 phet-panel p-4 flex flex-col justify-between gap-3">
+            <div>
+                <h3 class="font-extrabold text-sm text-[#ffd100] uppercase tracking-wider border-b border-slate-700/80 pb-2 mb-2.5 flex items-center gap-2">
+                    <span>🧠</span> ¿Qué pasa molecularmente?
+                </h3>
+
+                <!-- Resumen de Balance de Receta Exacta -->
+                <div class="bg-black/75 border border-slate-700/90 rounded-xl p-2.5 mb-2.5">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Fórmula Actual en Vaso</span>
+                        <span id="recipe-match-badge" class="text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-1.5 py-0.5 rounded">
+                            ✔ Receta Exacta
+                        </span>
+                    </div>
+                    <div id="recipe-summary-text" class="font-mono text-[11px] text-slate-200 grid grid-cols-2 gap-1">
+                        <span>💧 H₂O: <strong class="text-[#00d2ff]">200 ml</strong></span>
+                        <span>🌽 Almidón: <strong class="text-[#ffd100]">30 g</strong></span>
+                        <span>🍋 Vinagre: <strong class="text-fuchsia-300">15 ml</strong></span>
+                        <span>🧴 Glicerina: <strong class="text-emerald-300">15 ml</strong></span>
+                    </div>
+                </div>
+
+                <!-- Tarjeta de Explicación Cercana para Exposición -->
+                <div class="bg-slate-900/95 border border-slate-700 rounded-xl p-3 mb-3 space-y-2 shadow-inner">
+                    <div class="flex items-center gap-2">
+                        <span id="explain-emoji" class="text-2xl">💧</span>
+                        <h4 id="explain-heading" class="font-extrabold text-sm text-white leading-snug">
+                            Gránulos compactos en agua fría
+                        </h4>
+                    </div>
+
+                    <p id="explain-macro" class="text-xs text-slate-300 leading-relaxed">
+                        <strong class="text-[#ffd100]">En el vaso:</strong> Al mezclar <strong>30 g de almidón</strong> en <strong>200 ml de agua</strong> a temperatura ambiente, se forma una suspensión blanca opaca. Si dejas de agitar, el almidón sedimenta.
+                    </p>
+
+                    <p id="explain-micro" class="text-xs text-slate-200 leading-relaxed border-t border-slate-800 pt-2">
+                        <strong class="text-[#00d2ff]">A nivel molecular:</strong> Los gránulos semicristalinos contienen cadenas enrolladas de <em>amilosa</em> (lineal) y <em>amilopectina</em> (ramificada). Las moléculas de <strong>H₂O</strong> chocan por fuera sin poder romper aún los enlaces internos.
+                    </p>
+
+                    <div id="explain-analogy" class="bg-black/65 border-l-4 border-emerald-400 p-2 rounded-r-lg text-[11px] text-emerald-200 italic">
+                        💡 <strong>Analogía para exposición:</strong> Es como sumergir ovillos de hilo muy apretados en agua fría: se mojan por fuera, pero siguen enrollados por dentro.
+                    </div>
+                </div>
+
+                <!-- MEDIDORES EN TIEMPO REAL ESTILO PHET -->
+                <div class="space-y-2">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                        Diagnóstico Fisicoquímico en Vivo
+                    </div>
+
+                    <!-- 1. Viscosidad -->
+                    <div class="bg-black/60 p-2 rounded-xl border border-slate-800">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-300 font-semibold">Viscosidad de la mezcla</span>
+                            <span id="meter-visc-val" class="font-mono font-bold text-[#ff6b00]">15%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="meter-visc-bar" class="h-full bg-gradient-to-r from-amber-500 to-[#ff6b00] transition-all duration-200" style="width: 15%"></div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Flexibilidad Molecular -->
+                    <div class="bg-black/60 p-2 rounded-xl border border-slate-800">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-300 font-semibold">Flexibilidad (Efecto Glicerina)</span>
+                            <span id="meter-flex-val" class="font-mono font-bold text-emerald-400">55%</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="meter-flex-bar" class="h-full bg-gradient-to-r from-teal-500 to-emerald-400 transition-all duration-200" style="width: 55%"></div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Puentes de Hidrógeno -->
+                    <div class="bg-black/60 p-2 rounded-xl border border-slate-800">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-300 font-semibold">Puentes de Hidrógeno</span>
+                            <span id="meter-hb-val" class="font-mono font-bold text-[#00d2ff]">Bajos</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="meter-hb-bar" class="h-full bg-gradient-to-r from-blue-500 to-[#00d2ff] transition-all duration-200" style="width: 25%"></div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Agua Restante (de los 200 ml) -->
+                    <div class="bg-black/60 p-2 rounded-xl border border-slate-800">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-300 font-semibold">Agua Líquida Restante</span>
+                            <span id="meter-h2o-val" class="font-mono font-bold text-sky-300">200 ml (100%)</span>
+                        </div>
+                        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="meter-h2o-bar" class="h-full bg-sky-400 transition-all duration-200" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diagnóstico Final del Polímero -->
+            <div id="final-verdict-box" class="bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-slate-300">
+                <span class="font-bold text-[#ffd100]">Estado:</span> Receta exacta cargada (200 ml agua, 30 g almidón, 15 ml vinagre, 15 ml glicerina). Avanza por las 5 etapas.
+            </div>
+        </aside>
+    </main>
+
+    <!-- =====================================================================
+         BARRA DE NAVEGACIÓN INFERIOR ESTILO PHET (JOIST NAVIGATION BAR)
+         ===================================================================== -->
+    <footer class="phet-joist-bar px-3 sm:px-6 py-2 sticky bottom-0 z-40">
+        <div class="max-w-[1460px] mx-auto flex flex-wrap items-center justify-between gap-2">
+
+            <!-- Izquierda: Logo estilizado PhET + Título -->
+            <div class="flex items-center gap-2.5">
+                <div class="flex items-center bg-black px-2.5 py-1 rounded-lg border border-slate-700 shadow">
+                    <span class="font-black text-sm tracking-tighter text-[#ffd100]">PhET</span>
+                    <span class="text-[10px] font-bold text-slate-400 ml-1 border-l border-slate-700 pl-1.5">SIM LAB</span>
+                </div>
+                <div class="hidden sm:block">
+                    <div class="text-xs sm:text-sm font-extrabold text-white leading-none">BioPlástico Lab</div>
+                    <div class="text-[10px] text-slate-400">Fórmula: 200ml H₂O • 30g Almidón • 15ml Vinagre • 15ml Glicerina</div>
+                </div>
+            </div>
+
+            <!-- Centro: Selector de 5 Pantallas / Etapas estilo Joist -->
+            <nav aria-label="Etapas de la simulación" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-1">
+                <button onclick="changeStep(1)" id="tab-step-1"
+                    class="joist-screen-tab active flex flex-col items-center bg-slate-900 border-2 border-slate-700 rounded-xl px-2.5 py-1 min-w-[68px] sm:min-w-[84px]">
+                    <span class="text-sm sm:text-base">💧</span>
+                    <span class="text-[10px] font-extrabold text-white">1. Mezcla</span>
+                </button>
+
+                <button onclick="changeStep(2)" id="tab-step-2"
+                    class="joist-screen-tab flex flex-col items-center bg-slate-900 border-2 border-slate-700 rounded-xl px-2.5 py-1 min-w-[68px] sm:min-w-[84px]">
+                    <span class="text-sm sm:text-base">🍋🧴</span>
+                    <span class="text-[10px] font-extrabold text-white">2. Aditivos</span>
+                </button>
+
+                <button onclick="changeStep(3)" id="tab-step-3"
+                    class="joist-screen-tab flex flex-col items-center bg-slate-900 border-2 border-slate-700 rounded-xl px-2.5 py-1 min-w-[68px] sm:min-w-[84px]">
+                    <span class="text-sm sm:text-base">🔥</span>
+                    <span class="text-[10px] font-extrabold text-white">3. Calor</span>
+                </button>
+
+                <button onclick="changeStep(4)" id="tab-step-4"
+                    class="joist-screen-tab flex flex-col items-center bg-slate-900 border-2 border-slate-700 rounded-xl px-2.5 py-1 min-w-[68px] sm:min-w-[84px]">
+                    <span class="text-sm sm:text-base">☀️</span>
+                    <span class="text-[10px] font-extrabold text-white">4. Secado</span>
+                </button>
+
+                <button onclick="changeStep(5)" id="tab-step-5"
+                    class="joist-screen-tab flex flex-col items-center bg-slate-900 border-2 border-slate-700 rounded-xl px-2.5 py-1 min-w-[68px] sm:min-w-[84px]">
+                    <span class="text-sm sm:text-base">🧪✨</span>
+                    <span class="text-[10px] font-extrabold text-white">5. Lámina</span>
+                </button>
+            </nav>
+
+            <!-- Derecha: Controles de Tiempo PhET (Pausa/Play, Paso a Paso, Sonido, Reinicio Naranja Circular) -->
+            <div class="flex items-center gap-2">
+                <!-- Pausa / Reproducción -->
+                <button id="btn-play-pause" onclick="togglePause()" title="Pausar o Reanudar animación molecular"
+                    class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-500 text-white flex items-center justify-center transition">
+                    <span id="play-pause-icon" class="text-xs font-black">⏸</span>
+                </button>
+
+                <!-- Paso a paso (cuando está en pausa) -->
+                <button id="btn-step-frame" onclick="stepSingleFrame()" title="Avanzar un fotograma"
+                    class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-500 text-slate-200 flex items-center justify-center transition">
+                    <span class="text-xs font-black">⏭</span>
+                </button>
+
+                <!-- Audio -->
+                <button id="btn-sound" onclick="toggleSound()" title="Activar/Desactivar sonidos de laboratorio"
+                    class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 flex items-center justify-center transition">
+                    <span id="sound-icon" class="text-sm">🔊</span>
+                </button>
+
+                <!-- Botón Reinicio General Naranja Circular estilo PhET -->
+                <button onclick="resetAll()" title="Reiniciar simulación a valores iniciales"
+                    class="w-10 h-10 rounded-full bg-[#ff6b00] hover:bg-orange-400 text-white border-2 border-white flex items-center justify-center shadow-lg transition-transform active:rotate-180">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.8">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- =====================================================================
+         MOTOR DE SIMULACIÓN MOLECULAR Y MACROSCÓPICA (CANVAS 60 FPS + WEB AUDIO)
+         ===================================================================== -->
+    <script>
+        // =====================================================================
+        // 1. SINTETIZADOR DE SONIDO SUTIL (WEB AUDIO API - ESTILO PHET)
+        // =====================================================================
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function playTone(freq, type = 'sine', duration = 0.08, vol = 0.06) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playTone(520, 'sine', 0.08);
+        }
+
+        // =====================================================================
+        // 2. ESTADO GLOBAL CON CANTIDADES EXACTAS DE LA RECETA ESTÁNDAR
+        //    200 ml Agua | 30 g Almidón | 15 ml Vinagre | 15 ml Glicerina
+        // =====================================================================
+        const EXACT_RECIPE = {
+            water: 200,      // ml
+            starch: 30,      // g
+            vinegar: 15,     // ml
+            glycerin: 15     // ml
+        };
+
+        const state = {
+            step: 1,                // 1 a 5
+            water: EXACT_RECIPE.water,
+            starch: EXACT_RECIPE.starch,
+            vinegar: EXACT_RECIPE.vinegar,
+            glycerin: EXACT_RECIPE.glycerin,
+            temp: 25,               // °C (25 - 100)
+            isStirring: false,
+            isPaused: false,
+            dryProgress: 0,         // 0 a 100%
+            showLabels: true,
+            showHBonds: true,
+            stretchAmount: 0,       // 0 a 1 (prueba mecánica en etapa 5)
+            stretchTarget: 0,
+            isDraggingStretch: false,
+            time: 0,
+            stirAngle: 0,
+            // Métricas fisicoquímicas calculadas
+            gelatinization: 0,      // 0 a 1
+            hydrolysis: 0,          // 0 a 1
+            viscosity: 0.15,
+            flexibility: 0.55,
+            hBondsLevel: 0.25,
+            waterRemaining: 1.0
+        };
+
+        const STEP_CONTENT = {
+            1: {
+                badge: "ETAPA 1 / 5",
+                shortTitle: "Mezcla Inicial",
+                banner: "Etapa 1: Mezcla Inicial (200 ml Agua + 30 g Almidón)",
+                emoji: "💧",
+                heading: "Gránulos semicristalinos en 200 ml de agua",
+                macro: "<strong class='text-[#ffd100]'>En el vaso:</strong> Al mezclar <strong>30 g de almidón</strong> en <strong>200 ml de agua</strong> fría, se forma un líquido blanco lechoso. Si dejas de moverlo, el almidón se sedimenta en el fondo.",
+                micro: "<strong class='text-[#00d2ff]'>A nivel molecular:</strong> Los gránulos contienen cadenas enrolladas de <em>amilosa</em> (lineal) y <em>amilopectina</em> (ramificada). Las moléculas de <strong>H₂O</strong> vibran alrededor sin poder romper los enlaces internos.",
+                analogy: "💡 <strong>Analogía:</strong> Es como meter ovillos de lana apretados en agua fría: se mojan por fuera, pero por dentro siguen cerrados."
+            },
+            2: {
+                badge: "ETAPA 2 / 5",
+                shortTitle: "Vinagre + Glicerina",
+                banner: "Etapa 2: Adición de 15 ml Vinagre y 15 ml Glicerina",
+                emoji: "🍋",
+                heading: "Hidrólisis ácida y lubricación molecular",
+                macro: "<strong class='text-[#ffd100]'>En el vaso:</strong> Al incorporar <strong>15 ml de vinagre</strong> y <strong>15 ml de glicerina</strong>, la suspensión adquiere un pH ligeramente ácido y mayor densidad.",
+                micro: "<strong class='text-[#00d2ff]'>A nivel molecular:</strong> Los iones <strong>H⁺</strong> del ácido acético cortan las ramificaciones <em>α-1,6</em> de la amilopectina (<strong>hidrólisis ácida</strong>) dejando cadenas lineales largas, mientras la <strong>glicerina</strong> se acomoda alrededor como lubricante.",
+                analogy: "💡 <strong>Analogía:</strong> El vinagre poda las ramas laterales para dejar troncos rectos, y la glicerina actúa como aceite entre espaguetis para que luego no se peguen."
+            },
+            3: {
+                badge: "ETAPA 3 / 5",
+                shortTitle: "Calentamiento",
+                banner: "Etapa 3: Calentamiento y Gelatinización (80 °C - 95 °C)",
+                emoji: "🔥",
+                heading: "¡Los gránulos absorben los 200 ml de agua y gelifican!",
+                macro: "<strong class='text-[#ffd100]'>En el vaso:</strong> Al calentar entre <strong>80 °C y 95 °C</strong> con agitación constante, la mezcla blanca se vuelve de golpe espesa, viscosa y <strong>translúcida</strong>.",
+                micro: "<strong class='text-[#00d2ff]'>A nivel molecular:</strong> El calor rompe los enlaces internos del gránulo; el agua entra de golpe, los hincha y las cadenas de <em>amilosa</em> desenrolladas se enredan en una red 3D que atrapa el líquido.",
+                analogy: "💡 <strong>Analogía:</strong> Igual que al cocinar pasta o hacer maicena caliente: los granos duros absorben el agua, se abren y forman un gel espeso."
+            },
+            4: {
+                badge: "ETAPA 4 / 5",
+                shortTitle: "Secado y Evaporación",
+                banner: "Etapa 4: Secado y Evaporación Gradual de los 200 ml de H₂O",
+                emoji: "☀️",
+                heading: "Evaporación del agua y nuevos puentes de hidrógeno",
+                macro: "<strong class='text-[#ffd100]'>En el molde:</strong> Al extender el gel en una superficie plana y dejarlo secar, los <strong>200 ml de agua</strong> se evaporan gradualmente y la mezcla se solidifica.",
+                micro: "<strong class='text-[#00d2ff]'>A nivel molecular:</strong> Al escapar el <strong>H₂O</strong> al aire, las cadenas lineales de almidón se acercan y forman <strong>puentes de hidrógeno</strong> estables, mientras los <strong>15 ml de glicerina</strong> quedan intercalados dando espacio libre.",
+                analogy: "💡 <strong>Analogía:</strong> Al irse el agua, las cadenas se toman de la mano formando una malla resistente, pero la glicerina mantiene un colchón flexible entre ellas."
+            },
+            5: {
+                badge: "ETAPA 5 / 5",
+                shortTitle: "Bioplástico Listo",
+                banner: "Etapa 5: Producto Final y Prueba Física Interactiva",
+                emoji: "🧪",
+                heading: "Lámina de bioplástico flexible y biodegradable",
+                macro: "<strong class='text-[#ffd100]'>Producto obtenido:</strong> Una lámina sólida, translúcida, resistente y flexible lista para usarse.",
+                micro: "<strong class='text-[#00d2ff]'>Equilibrio molecular:</strong> Los <strong>30 g de almidón</strong> dan la estructura, los <strong>15 ml de vinagre</strong> ordenaron las cadenas y los <strong>15 ml de glicerina</strong> evitan que se quiebre al doblarla.",
+                analogy: "💡 <strong>¡Pruébalo en vivo!</strong> Pulsa el botón <em>'Probar Elasticidad y Doblez'</em> o arrastra la lámina en el lienzo. Prueba también qué pasa si bajas la glicerina a 0 ml."
+            }
+        };
+
+        // =====================================================================
+        // 3. ENTIDADES DE PARTÍCULAS Y CADENAS MOLECULARES (CANVAS 60 FPS)
+        // =====================================================================
+        const canvas = document.getElementById('phetCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let polymerChains = [];
+        let waterMolecules = [];
+        let acidIons = [];
+        let glycerinMols = [];
+
+        function resizeCanvas() {
+            const container = document.getElementById('canvas-container');
+            const rect = container.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            rebuildMolecules();
+        });
+
+        function getDimensions() {
+            const dpr = window.devicePixelRatio || 1;
+            return { w: canvas.width / dpr, h: canvas.height / dpr };
+        }
+
+        function rebuildMolecules() {
+            const { w, h } = getDimensions();
+            const lensX = w * 0.68;
+            const lensY = h * 0.48;
+            const lensR = Math.min(w * 0.28, h * 0.39);
+
+            // 1. Cadenas de Almidón (proporcional a los 30 g)
+            const numChains = Math.max(3, Math.round(state.starch * 0.22));
+            polymerChains = [];
+            for (let c = 0; c < numChains; c++) {
+                const angle = (c / numChains) * Math.PI * 2;
+                const dist = (0.14 + (c % 3) * 0.22) * lensR;
+                const baseX = lensX + Math.cos(angle) * dist;
+                const baseY = lensY + Math.sin(angle) * dist;
+
+                const nodes = [];
+                const segs = 7;
+                for (let s = 0; s < segs; s++) {
+                    nodes.push({
+                        x: baseX,
+                        y: baseY
+                    });
+                }
+
+                polymerChains.push({
+                    cx: baseX,
+                    cy: baseY,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    phase: Math.random() * Math.PI * 2,
+                    nodes,
+                    // Ramificaciones α-1,6 de la amilopectina
+                    branches: [
+                        { nodeIdx: 2, angle: -1.1, len: 18, cutAnim: 0 },
+                        { nodeIdx: 4, angle: 1.1, len: 18, cutAnim: 0 }
+                    ]
+                });
+            }
+
+            // 2. Moléculas de Agua (proporcional a los 200 ml)
+            const numWater = Math.max(8, Math.round(state.water * 0.16));
+            waterMolecules = [];
+            for (let i = 0; i < numWater; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const r = Math.random() * (lensR - 14);
+                waterMolecules.push({
+                    x: lensX + Math.cos(a) * r,
+                    y: lensY + Math.sin(a) * r,
+                    vx: (Math.random() - 0.5) * 2.2,
+                    vy: (Math.random() - 0.5) * 2.2,
+                    rot: Math.random() * Math.PI * 2
+                });
+            }
+
+            // 3. Iones H+ del Vinagre (proporcional a los 15 ml)
+            const numAcid = Math.round(state.vinegar * 0.85);
+            acidIons = [];
+            for (let i = 0; i < numAcid; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const r = Math.random() * (lensR - 14);
+                acidIons.push({
+                    x: lensX + Math.cos(a) * r,
+                    y: lensY + Math.sin(a) * r,
+                    vx: (Math.random() - 0.5) * 3.0,
+                    vy: (Math.random() - 0.5) * 3.0
+                });
+            }
+
+            // 4. Moléculas de Glicerina C3H8O3 (proporcional a los 15 ml)
+            const numGlyc = Math.round(state.glycerin * 0.85);
+            glycerinMols = [];
+            for (let i = 0; i < numGlyc; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const r = Math.random() * (lensR - 18);
+                glycerinMols.push({
+                    x: lensX + Math.cos(a) * r,
+                    y: lensY + Math.sin(a) * r,
+                    vx: (Math.random() - 0.5) * 1.4,
+                    vy: (Math.random() - 0.5) * 1.4,
+                    rot: Math.random() * Math.PI
+                });
+            }
+        }
+
+        // =====================================================================
+        // 4. NAVEGACIÓN ENTRE LAS 5 ETAPAS Y CONTROLES
+        // =====================================================================
+        function changeStep(newStep) {
+            if (newStep < 1 || newStep > 5) return;
+            state.step = newStep;
+            playTone(380 + newStep * 60, 'triangle', 0.09);
+
+            if (newStep === 3 && state.temp < 80) {
+                state.temp = 85;
+                state.isStirring = true;
+                document.getElementById('slider-temp').value = 85;
+            }
+            if (newStep === 4) {
+                if (state.temp < 75) {
+                    state.temp = 85;
+                    document.getElementById('slider-temp').value = 85;
+                    state.gelatinization = 0.95;
+                }
+                if (state.dryProgress === 0) {
+                    state.dryProgress = 65;
+                    document.getElementById('slider-dry').value = 65;
+                }
+            }
+            if (newStep === 5) {
+                if (state.temp < 75) {
+                    state.temp = 85;
+                    document.getElementById('slider-temp').value = 85;
+                    state.gelatinization = 1.0;
+                }
+                state.dryProgress = 100;
+                document.getElementById('slider-dry').value = 100;
+            }
+            if (newStep < 4) {
+                state.dryProgress = 0;
+                document.getElementById('slider-dry').value = 0;
+                state.stretchAmount = 0;
+                state.stretchTarget = 0;
+            }
+
+            syncUIWithState();
+            rebuildMolecules();
+        }
+
+        function loadExactRecipe() {
+            playTone(620, 'sine', 0.12);
+            state.water = EXACT_RECIPE.water;
+            state.starch = EXACT_RECIPE.starch;
+            state.vinegar = EXACT_RECIPE.vinegar;
+            state.glycerin = EXACT_RECIPE.glycerin;
+
+            if (state.step === 3) {
+                state.temp = 85;
+                state.isStirring = true;
+            } else if (state.step === 4) {
+                state.temp = 85;
+                state.gelatinization = 1.0;
+                state.dryProgress = 65;
+            } else if (state.step === 5) {
+                state.temp = 85;
+                state.gelatinization = 1.0;
+                state.dryProgress = 100;
+            }
+
+            document.getElementById('slider-water').value = state.water;
+            document.getElementById('slider-starch').value = state.starch;
+            document.getElementById('slider-vinegar').value = state.vinegar;
+            document.getElementById('slider-glycerin').value = state.glycerin;
+            document.getElementById('slider-temp').value = state.temp;
+            document.getElementById('slider-dry').value = state.dryProgress;
+
+            syncUIWithState();
+            rebuildMolecules();
+        }
+
+        function onParamChange() {
+            state.water = parseFloat(document.getElementById('slider-water').value);
+            state.starch = parseFloat(document.getElementById('slider-starch').value);
+            state.vinegar = parseFloat(document.getElementById('slider-vinegar').value);
+            state.glycerin = parseFloat(document.getElementById('slider-glycerin').value);
+            state.temp = parseFloat(document.getElementById('slider-temp').value);
+            state.dryProgress = parseFloat(document.getElementById('slider-dry').value);
+
+            playTone(300 + (state.temp - 25) * 3, 'sine', 0.03, 0.02);
+            syncUIWithState();
+            rebuildMolecules();
+        }
+
+        function toggleStirrer() {
+            state.isStirring = !state.isStirring;
+            playTone(state.isStirring ? 480 : 320, 'triangle', 0.08);
+            syncUIWithState();
+        }
+
+        function togglePause() {
+            state.isPaused = !state.isPaused;
+            document.getElementById('play-pause-icon').textContent = state.isPaused ? '▶' : '⏸';
+            const dot = document.getElementById('sim-status-dot');
+            dot.className = state.isPaused
+                ? 'w-2.5 h-2.5 rounded-full bg-amber-400'
+                : 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+            playTone(state.isPaused ? 300 : 450, 'sine', 0.07);
+        }
+
+        function stepSingleFrame() {
+            if (!state.isPaused) togglePause();
+            updateMetrics(0.05);
+            drawSimulation();
+            playTone(500, 'sine', 0.04, 0.03);
+        }
+
+        function triggerStretchTest() {
+            if (state.dryProgress < 75) return;
+            playTone(540, 'sine', 0.15);
+            state.stretchTarget = state.stretchTarget > 0.2 ? 0 : 1.0;
+        }
+
+        function resetAll() {
+            playTone(260, 'sawtooth', 0.12);
+            state.step = 1;
+            state.water = EXACT_RECIPE.water;
+            state.starch = EXACT_RECIPE.starch;
+            state.vinegar = EXACT_RECIPE.vinegar;
+            state.glycerin = EXACT_RECIPE.glycerin;
+            state.temp = 25;
+            state.isStirring = false;
+            state.isPaused = false;
+            state.dryProgress = 0;
+            state.gelatinization = 0;
+            state.hydrolysis = 0;
+            state.stretchAmount = 0;
+            state.stretchTarget = 0;
+
+            document.getElementById('play-pause-icon').textContent = '⏸';
+            document.getElementById('slider-water').value = state.water;
+            document.getElementById('slider-starch').value = state.starch;
+            document.getElementById('slider-vinegar').value = state.vinegar;
+            document.getElementById('slider-glycerin').value = state.glycerin;
+            document.getElementById('slider-temp').value = 25;
+            document.getElementById('slider-dry').value = 0;
+
+            syncUIWithState();
+            rebuildMolecules();
+        }
+
+        function syncUIWithState() {
+            // Valores numéricos de sliders
+            document.getElementById('val-water').textContent = `${state.water} ml`;
+            document.getElementById('val-starch').textContent = `${state.starch} g`;
+            document.getElementById('val-vinegar').textContent = `${state.vinegar} ml`;
+            document.getElementById('val-glycerin').textContent = `${state.glycerin} ml`;
+            document.getElementById('val-temp').textContent = `${state.temp} °C`;
+            document.getElementById('val-dry').textContent = `${state.dryProgress}%`;
+
+            // Resumen de fórmula en columna derecha y volumen total en lienzo
+            const totalVol = Math.round(state.water + state.vinegar + state.glycerin + state.starch * 0.6);
+            document.getElementById('macro-vol-readout').textContent = `Mezcla: ${state.water}ml H₂O + ${state.starch}g + ${state.vinegar}ml + ${state.glycerin}ml (~${totalVol} ml)`;
+
+            document.getElementById('recipe-summary-text').innerHTML = `
+                <span>💧 H₂O: <strong class="text-[#00d2ff]">${state.water} ml</strong></span>
+                <span>🌽 Almidón: <strong class="text-[#ffd100]">${state.starch} g</strong></span>
+                <span>🍋 Vinagre: <strong class="text-fuchsia-300">${state.vinegar} ml</strong></span>
+                <span>🧴 Glicerina: <strong class="text-emerald-300">${state.glycerin} ml</strong></span>
+            `;
+
+            const isExact = (
+                state.water === EXACT_RECIPE.water &&
+                state.starch === EXACT_RECIPE.starch &&
+                state.vinegar === EXACT_RECIPE.vinegar &&
+                state.glycerin === EXACT_RECIPE.glycerin
+            );
+            const matchBadge = document.getElementById('recipe-match-badge');
+            if (isExact) {
+                matchBadge.className = "text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-1.5 py-0.5 rounded";
+                matchBadge.textContent = "✔ Receta Exacta";
+            } else {
+                matchBadge.className = "text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40 px-1.5 py-0.5 rounded";
+                matchBadge.textContent = "⚙ Proporción Modificada";
+            }
+
+            // Botón agitador
+            const btnStir = document.getElementById('btn-stir');
+            const stirLabel = document.getElementById('stir-label');
+            if (state.isStirring) {
+                btnStir.className = "phet-push-btn flex-1 py-1.5 px-2.5 bg-[#00d2ff] text-black font-black text-xs border border-white flex items-center justify-center gap-1.5";
+                stirLabel.textContent = "Agitando (ON)";
+            } else {
+                btnStir.className = "phet-push-btn flex-1 py-1.5 px-2.5 bg-slate-800 hover:bg-slate-700 text-white text-xs border border-slate-600 flex items-center justify-center gap-1.5";
+                stirLabel.textContent = "Agitador Magnético";
+            }
+
+            // Botón prueba elasticidad
+            document.getElementById('btn-stretch').disabled = (state.step < 4 || state.dryProgress < 75);
+
+            // Visibilidad / Resaltado de controles según la etapa activa
+            const stepMap = {
+                1: ['ctrl-water', 'ctrl-starch'],
+                2: ['ctrl-vinegar', 'ctrl-glycerin'],
+                3: ['ctrl-heat'],
+                4: ['ctrl-dry'],
+                5: ['ctrl-dry', 'ctrl-glycerin']
+            };
+            const allCtrls = ['ctrl-water', 'ctrl-starch', 'ctrl-vinegar', 'ctrl-glycerin', 'ctrl-heat', 'ctrl-dry'];
+            allCtrls.forEach(id => {
+                const el = document.getElementById(id);
+                if (stepMap[state.step].includes(id)) {
+                    el.classList.remove('opacity-55', 'hidden');
+                    el.classList.add('border-[#ffd100]', 'bg-slate-900');
+                } else {
+                    el.classList.remove('border-[#ffd100]', 'bg-slate-900');
+                    if ((id === 'ctrl-heat' && state.step < 3) || (id === 'ctrl-dry' && state.step < 4)) {
+                        el.classList.add('hidden');
+                    } else {
+                        el.classList.remove('hidden');
+                        el.classList.add('opacity-60');
+                    }
+                }
+            });
+
+            // Tabs inferiores Joist
+            for (let i = 1; i <= 5; i++) {
+                const tab = document.getElementById(`tab-step-${i}`);
+                if (i === state.step) tab.classList.add('active');
+                else tab.classList.remove('active');
+            }
+
+            // Botones Atrás / Siguiente
+            document.getElementById('btn-prev-step').disabled = (state.step === 1);
+            const btnNext = document.getElementById('btn-next-step');
+            if (state.step === 5) {
+                btnNext.textContent = "✔ Síntesis Finalizada";
+                btnNext.className = "phet-push-btn flex-1 py-2 bg-emerald-500 text-black font-black border border-emerald-300 text-xs sm:text-sm";
+            } else {
+                btnNext.textContent = `Ir a Etapa ${state.step + 1} ▶`;
+                btnNext.className = "phet-push-btn flex-1 py-2 bg-[#ffd100] hover:bg-yellow-300 text-black font-black border border-yellow-200 text-xs sm:text-sm";
+            }
+
+            // Textos humanizados de la etapa
+            const info = STEP_CONTENT[state.step];
+            document.getElementById('step-badge').textContent = info.badge;
+            document.getElementById('step-short-title').textContent = info.shortTitle;
+            document.getElementById('stage-banner-title').textContent = info.banner;
+            document.getElementById('explain-emoji').textContent = info.emoji;
+            document.getElementById('explain-heading').textContent = info.heading;
+            document.getElementById('explain-macro').innerHTML = info.macro;
+            document.getElementById('explain-micro').innerHTML = info.micro;
+            document.getElementById('explain-analogy').innerHTML = info.analogy;
+        }
+
+        // =====================================================================
+        // 5. CÁLCULO DE MÉTRICAS FISICOQUÍMICAS EN TIEMPO REAL
+        // =====================================================================
+        function updateMetrics(dt) {
+            state.time += dt;
+            if (state.isStirring) state.stirAngle += 12 * dt;
+
+            // Interpolación suave de estiramiento
+            state.stretchAmount += (state.stretchTarget - state.stretchAmount) * 6 * dt;
+
+            // Gelatinización ocurre sobre 70°C (óptimo entre 80°C y 95°C)
+            if (state.temp >= 70) {
+                const targetGel = Math.min(1, (state.temp - 65) / 20);
+                const rate = state.isStirring ? 1.8 : 0.8;
+                state.gelatinization += (targetGel - state.gelatinization) * rate * dt;
+            } else {
+                state.gelatinization = Math.max(0, state.gelatinization - 0.35 * dt);
+            }
+
+            // Hidrólisis ácida por vinagre (óptimo en 15 ml para 30 g de almidón)
+            const acidRatio = state.vinegar / Math.max(10, state.starch * 0.5);
+            const targetHyd = Math.min(1, acidRatio);
+            state.hydrolysis += (targetHyd - state.hydrolysis) * 1.5 * dt;
+
+            // Agua restante (proporcional a los 200 ml iniciales)
+            state.waterRemaining = state.step >= 4 ? Math.max(0.04, 1 - (state.dryProgress / 100) * 0.94) : 1.0;
+
+            // Viscosidad (relación almidón/agua: óptimo 30g / 200ml = 0.15 g/ml)
+            const conc = state.starch / Math.max(40, state.water);
+            let visc = 0.14 + state.gelatinization * Math.min(0.76, conc * 4.8);
+            if (state.step >= 4) visc = Math.min(1, visc + (state.dryProgress / 100) * 0.45);
+            state.viscosity = visc;
+
+            // Flexibilidad (relación glicerina/almidón: óptimo 15ml / 30g = 0.50 ml/g)
+            const glycToStarch = state.glycerin / Math.max(5, state.starch);
+            const optimalDiff = Math.abs(glycToStarch - 0.5);
+            let flex = Math.max(0.08, Math.min(0.96, 0.92 - optimalDiff * 1.45));
+            if (state.glycerin === 0) flex = 0.08;
+            state.flexibility = flex;
+
+            // Puentes de hidrógeno intermoleculares
+            let hb = 0.22 + (1 - state.waterRemaining) * 0.62 + state.gelatinization * 0.16;
+            if (state.temp > 78 && state.step < 4) hb *= 0.45;
+            state.hBondsLevel = Math.min(1, Math.max(0.1, hb));
+
+            // Actualizar barras en la UI
+            document.getElementById('meter-visc-val').textContent = `${Math.round(state.viscosity * 100)}%`;
+            document.getElementById('meter-visc-bar').style.width = `${Math.round(state.viscosity * 100)}%`;
+
+            document.getElementById('meter-flex-val').textContent = `${Math.round(state.flexibility * 100)}%`;
+            document.getElementById('meter-flex-bar').style.width = `${Math.round(state.flexibility * 100)}%`;
+
+            const hbPct = Math.round(state.hBondsLevel * 100);
+            document.getElementById('meter-hb-val').textContent = hbPct > 70 ? `Altos (${hbPct}%)` : hbPct > 40 ? `Medios (${hbPct}%)` : `Bajos (${hbPct}%)`;
+            document.getElementById('meter-hb-bar').style.width = `${hbPct}%`;
+
+            const mlLeft = Math.round(state.water * state.waterRemaining);
+            const h2oPct = Math.round(state.waterRemaining * 100);
+            document.getElementById('meter-h2o-val').textContent = `${mlLeft} ml (${h2oPct}%)`;
+            document.getElementById('meter-h2o-bar').style.width = `${h2oPct}%`;
+
+            // Actualizar veredicto químico
+            const verdictBox = document.getElementById('final-verdict-box');
+            if (state.step >= 4 && state.dryProgress >= 75) {
+                if (state.temp >= 98) {
+                    verdictBox.className = "bg-red-950/85 border border-red-500 rounded-xl p-2.5 text-xs text-red-200";
+                    verdictBox.innerHTML = "<strong>⚠️ Material Quemado:</strong> Superaste los 98 °C y el almidón se degradó.";
+                } else if (state.gelatinization < 0.5) {
+                    verdictBox.className = "bg-amber-950/85 border border-amber-500 rounded-xl p-2.5 text-xs text-amber-200";
+                    verdictBox.innerHTML = "<strong>⚠️ Polvo Seco Sin Gelificar:</strong> Faltó calentar a 80 °C - 95 °C en la Etapa 3.";
+                } else if (glycToStarch < 0.22) {
+                    verdictBox.className = "bg-orange-950/85 border border-orange-500 rounded-xl p-2.5 text-xs text-orange-200";
+                    verdictBox.innerHTML = `<strong>💔 Lámina Quebradiza:</strong> Con ${state.glycerin} ml de glicerina para ${state.starch} g de almidón, las cadenas quedan muy rígidas y se agrietan.`;
+                } else if (glycToStarch > 0.85) {
+                    verdictBox.className = "bg-yellow-950/85 border border-yellow-500 rounded-xl p-2.5 text-xs text-yellow-200";
+                    verdictBox.innerHTML = `<strong>💧 Lámina Pegajosa:</strong> Con ${state.glycerin} ml de glicerina hay exceso de plastificante y retiene humedad.`;
+                } else {
+                    verdictBox.className = "bg-emerald-950/85 border border-emerald-400 rounded-xl p-2.5 text-xs text-emerald-200";
+                    verdictBox.innerHTML = `<strong>✅ ¡Bioplástico Ideal!</strong> Con ${state.water} ml agua, ${state.starch} g almidón, ${state.vinegar} ml vinagre y ${state.glycerin} ml glicerina obtienes una película flexible, resistente y biodegradable.`;
+                }
+            } else {
+                verdictBox.className = "bg-slate-900 border border-slate-700 rounded-xl p-2.5 text-xs text-slate-300";
+                verdictBox.innerHTML = `<span class="font-bold text-[#ffd100]">Guía:</span> Observa simultáneamente el vaso graduado (izquierda) y la lupa molecular (derecha).`;
+            }
+        }
+
+        // =====================================================================
+        // 6. RENDERIZADO DUAL EN CANVAS (IZQUIERDA: VASO GRADUADO | DERECHA: LUPA)
+        // =====================================================================
+        function drawSimulation() {
+            const { w, h } = getDimensions();
+            ctx.clearRect(0, 0, w, h);
+
+            // Fondo negro puro con cuadrícula de laboratorio
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+            ctx.lineWidth = 1;
+            const gridSize = 28;
+            for (let x = 0; x < w; x += gridSize) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+            }
+            for (let y = 0; y < h; y += gridSize) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+            }
+
+            // -----------------------------------------------------------------
+            // A. VISTA MACROSCÓPICA (IZQUIERDA: 24% del ancho)
+            // -----------------------------------------------------------------
+            const macroX = w * 0.24;
+            const macroBottomY = h * 0.80;
+
+            if (state.step < 4) {
+                // 1. Parrilla Eléctrica con Perilla de Temperatura
+                const plateW = Math.min(170, w * 0.35);
+                const plateH = 34;
+                ctx.fillStyle = '#1e293b';
+                ctx.strokeStyle = '#475569';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(macroX - plateW / 2, macroBottomY, plateW, plateH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                // Perilla giratoria en la parrilla
+                const knobX = macroX + plateW * 0.32;
+                const knobY = macroBottomY + plateH * 0.5;
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(knobX, knobY, 9, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ff6b00';
+                ctx.lineWidth = 2;
+                const knobAng = -2.2 + ((state.temp - 25) / 75) * 4.4;
+                ctx.beginPath();
+                ctx.moveTo(knobX, knobY);
+                ctx.lineTo(knobX + Math.cos(knobAng) * 7, knobY + Math.sin(knobAng) * 7);
+                ctx.stroke();
+
+                // Luz piloto de la parrilla
+                ctx.fillStyle = state.temp > 30 ? '#ff6b00' : '#334155';
+                ctx.beginPath();
+                ctx.arc(macroX - plateW * 0.35, knobY, 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Resistencia incandescente y llamas si temp > 30°C
+                const heatRatio = Math.max(0, (state.temp - 25) / 75);
+                if (heatRatio > 0.05) {
+                    const glowGrad = ctx.createLinearGradient(macroX - plateW / 2, 0, macroX + plateW / 2, 0);
+                    glowGrad.addColorStop(0, 'rgba(255, 107, 0, 0.2)');
+                    glowGrad.addColorStop(0.5, `rgba(255, 80, 0, ${0.4 + heatRatio * 0.6})`);
+                    glowGrad.addColorStop(1, 'rgba(255, 107, 0, 0.2)');
+                    ctx.fillStyle = glowGrad;
+                    ctx.fillRect(macroX - plateW / 2 + 10, macroBottomY - 5, plateW - 20, 5);
+
+                    if (state.temp >= 55) {
+                        const flames = 5;
+                        for (let f = 0; f < flames; f++) {
+                            const fx = macroX - (plateW * 0.32) + (f / (flames - 1)) * (plateW * 0.64);
+                            const fh = (10 + heatRatio * 14) + Math.sin(state.time * 16 + f) * 3;
+                            ctx.fillStyle = f % 2 === 0 ? '#ff6b00' : '#ffd100';
+                            ctx.beginPath();
+                            ctx.moveTo(fx - 5, macroBottomY - 4);
+                            ctx.quadraticCurveTo(fx, macroBottomY - 4 - fh, fx + 5, macroBottomY - 4);
+                            ctx.fill();
+                        }
+                    }
+                }
+
+                // 2. Vaso de Precipitados Graduado (Beaker 400 ml)
+                const beakerW = Math.min(138, w * 0.28);
+                const beakerH = Math.min(195, h * 0.44);
+                const bx = macroX - beakerW / 2;
+                const by = macroBottomY - 6 - beakerH;
+
+                const totalVol = state.water + state.vinegar + state.glycerin + state.starch * 0.6;
+                const fillRatio = Math.min(0.88, Math.max(0.18, totalVol / 400));
+                const liqH = beakerH * fillRatio;
+                const liqY = by + beakerH - liqH;
+
+                // Líquido: blanco lechoso (30g almidón en 200ml) -> gel translúcido al gelatinizar
+                const gel = state.gelatinization;
+                let r = 245, g = 248, b = 255;
+                let alpha = 0.88 - gel * 0.48;
+                if (state.temp >= 98) { r = 90; g = 45; b = 20; alpha = 0.92; }
+
+                ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`;
+                ctx.beginPath();
+                ctx.moveTo(bx + 2, liqY);
+                const waveAmp = state.isStirring ? 5 : 0.8;
+                for (let x = 0; x <= beakerW - 4; x += 4) {
+                    const wy = liqY + Math.sin(x * 0.09 + state.time * 9) * waveAmp;
+                    ctx.lineTo(bx + 2 + x, wy);
+                }
+                ctx.lineTo(bx + beakerW - 2, by + beakerH - 3);
+                ctx.lineTo(bx + 2, by + beakerH - 3);
+                ctx.closePath();
+                ctx.fill();
+
+                // Gránulos sedimentados o girando en el vaso
+                if (gel < 0.82) {
+                    ctx.fillStyle = 'rgba(255, 209, 0, 0.88)';
+                    const dots = Math.round(state.starch * 0.75 * (1 - gel));
+                    for (let d = 0; d < dots; d++) {
+                        const dx = bx + 10 + ((d * 29 + Math.sin(state.time * (state.isStirring ? 6 : 0.4) + d) * 20 + 80) % (beakerW - 20));
+                        const dy = state.isStirring
+                            ? liqY + 8 + ((d * 19 + state.time * 45) % Math.max(12, liqH - 16))
+                            : by + beakerH - 7 - (d % 3) * 3;
+                        ctx.beginPath();
+                        ctx.arc(dx, dy, 2.2, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // Burbujas y vapor ascendente al calentar
+                if (state.temp > 72) {
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.65)';
+                    ctx.lineWidth = 1.2;
+                    for (let bIdx = 0; bIdx < 8; bIdx++) {
+                        const bubX = bx + 16 + ((bIdx * 23) % (beakerW - 32));
+                        const bubY = by + beakerH - 10 - ((state.time * 52 + bIdx * 31) % Math.max(15, liqH - 8));
+                        ctx.beginPath();
+                        ctx.arc(bubX, bubY, 2.8, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+
+                    // Vapor ascendente sobre el vaso
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+                    ctx.lineWidth = 2;
+                    for (let sIdx = 0; sIdx < 3; sIdx++) {
+                        const sx = macroX - 24 + sIdx * 24;
+                        const syOffset = (state.time * 35 + sIdx * 18) % 36;
+                        ctx.beginPath();
+                        ctx.moveTo(sx, by - 6 - syOffset);
+                        ctx.quadraticCurveTo(sx + 6, by - 16 - syOffset, sx, by - 26 - syOffset);
+                        ctx.stroke();
+                    }
+                }
+
+                // Pastilla magnética girando
+                const barW = state.isStirring ? (Math.abs(Math.cos(state.stirAngle)) * 24 + 6) : 26;
+                ctx.fillStyle = '#00d2ff';
+                ctx.beginPath();
+                ctx.roundRect(macroX - barW / 2, by + beakerH - 10, barW, 6, 3);
+                ctx.fill();
+
+                // Vidrio del vaso y marcas de graduación (100, 200, 300 ml)
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(bx - 5, by);
+                ctx.lineTo(bx, by + 7);
+                ctx.lineTo(bx, by + beakerH - 8);
+                ctx.quadraticCurveTo(bx, by + beakerH, bx + 8, by + beakerH);
+                ctx.lineTo(bx + beakerW - 8, by + beakerH);
+                ctx.quadraticCurveTo(bx + beakerW, by + beakerH, bx + beakerW, by + beakerH - 8);
+                ctx.lineTo(bx + beakerW, by);
+                ctx.stroke();
+
+                // Marcas graduadas en ml
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = 'bold 9px monospace';
+                ctx.textAlign = 'left';
+                [100, 200, 300].forEach(mlMark => {
+                    const my = by + beakerH - (mlMark / 400) * beakerH;
+                    ctx.beginPath();
+                    ctx.moveTo(bx + 4, my);
+                    ctx.lineTo(bx + 14, my);
+                    ctx.stroke();
+                    ctx.fillText(`${mlMark}ml`, bx + 16, my + 3);
+                });
+
+                // Termómetro inmerso
+                const tx = bx + beakerW - 16;
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.roundRect(tx - 3.5, by - 24, 7, beakerH + 4, 3.5);
+                ctx.fill();
+                ctx.stroke();
+
+                const mercH = ((state.temp - 20) / 85) * (beakerH - 10);
+                ctx.fillStyle = '#ff6b00';
+                ctx.fillRect(tx - 1.5, by + beakerH - 22 - mercH, 3, mercH);
+                ctx.beginPath();
+                ctx.arc(tx, by + beakerH - 20, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Etiqueta de temperatura bajo la parrilla
+                ctx.fillStyle = '#ffd100';
+                ctx.font = 'bold 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(`Temp: ${state.temp} °C`, macroX, macroBottomY + plateH + 18);
+
+            } else {
+                // 3. ETAPAS 4 Y 5: MOLDE / PLACA PETRI + LÁMINA SÓLIDA Y PRUEBA FÍSICA
+                const moldW = Math.min(160, w * 0.33);
+                const moldH = 130;
+                const stretchPx = state.stretchAmount * 38;
+                const mx = macroX - (moldW + stretchPx) / 2;
+                const my = h * 0.46 - moldH / 2;
+
+                // Placa Petri / Molde
+                ctx.strokeStyle = '#64748b';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.roundRect(macroX - moldW / 2 - 8, my - 8, moldW + 16, moldH + 16, 16);
+                ctx.stroke();
+
+                // Lámina de bioplástico
+                const dryRatio = state.dryProgress / 100;
+                const glycToStarch = state.glycerin / Math.max(5, state.starch);
+                const isBrittle = glycToStarch < 0.22 && state.gelatinization >= 0.5;
+                const isBurnt = state.temp >= 98;
+
+                ctx.fillStyle = isBurnt
+                    ? 'rgba(90, 45, 20, 0.92)'
+                    : `rgba(226, 240, 255, ${0.42 + dryRatio * 0.44})`;
+                ctx.strokeStyle = isBrittle ? '#fb923c' : '#10b981';
+                ctx.lineWidth = 2.2;
+
+                ctx.beginPath();
+                const pinch = state.stretchAmount * 15;
+                ctx.moveTo(mx, my);
+                ctx.quadraticCurveTo(macroX, my + pinch, mx + moldW + stretchPx, my);
+                ctx.lineTo(mx + moldW + stretchPx, my + moldH);
+                ctx.quadraticCurveTo(macroX, my + moldH - pinch, mx, my + moldH);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Flechas de tracción cuando se estira
+                if (state.stretchAmount > 0.1) {
+                    ctx.fillStyle = '#ffd100';
+                    ctx.font = 'bold 14px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('◀', mx - 10, my + moldH / 2 + 5);
+                    ctx.fillText('▶', mx + moldW + stretchPx + 10, my + moldH / 2 + 5);
+                }
+
+                // Grietas si falta glicerina (quebradizo)
+                if (isBrittle && (dryRatio > 0.7 || state.stretchAmount > 0.1)) {
+                    ctx.strokeStyle = '#ef4444';
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.moveTo(macroX - 18, my + 20);
+                    ctx.lineTo(macroX + 5, my + 62);
+                    ctx.lineTo(macroX - 10, my + 108);
+                    ctx.moveTo(macroX + 5, my + 62);
+                    ctx.lineTo(macroX + 28, my + 48);
+                    ctx.stroke();
+                }
+
+                // Vapor evaporándose en Etapa 4
+                if (dryRatio < 0.95) {
+                    ctx.strokeStyle = 'rgba(0, 210, 255, 0.45)';
+                    ctx.lineWidth = 2;
+                    for (let v = 0; v < 4; v++) {
+                        const vx = macroX - 42 + v * 28;
+                        const vy = my - 12 - ((state.time * 32 + v * 15) % 28);
+                        ctx.beginPath();
+                        ctx.moveTo(vx, vy);
+                        ctx.lineTo(vx, vy - 12);
+                        ctx.stroke();
+                    }
+                }
+
+                // Brillo plástico
+                ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(mx + 14, my + 14);
+                ctx.lineTo(mx + 58, my + 14);
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(dryRatio >= 0.85 ? "Lámina Sólida (30g + 15ml)" : `Evaporando ${state.water}ml H₂O...`, macroX, my + moldH + 26);
+                if (dryRatio >= 0.75) {
+                    ctx.fillStyle = '#34d399';
+                    ctx.font = '10px Inter, sans-serif';
+                    ctx.fillText("(Haz clic o arrastra para estirar)", macroX, my + moldH + 40);
+                }
+            }
+
+            // -----------------------------------------------------------------
+            // B. LUPA MOLECULAR GIGANTE (DERECHA: 68% del ancho)
+            // -----------------------------------------------------------------
+            const lensX = w * 0.68;
+            const lensY = h * 0.48;
+            const lensR = Math.min(w * 0.28, h * 0.39);
+
+            // Línea conectora desde el vaso/molde hacia la lupa
+            ctx.strokeStyle = 'rgba(0, 210, 255, 0.35)';
+            ctx.setLineDash([5, 5]);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(macroX + 45, h * 0.52);
+            ctx.lineTo(lensX - lensR, lensY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Clip circular para el interior de la lupa molecular
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(lensX, lensY, lensR, 0, Math.PI * 2);
+            ctx.clip();
+
+            // Fondo interno de la lupa
+            const dryFactor = state.step >= 4 ? state.dryProgress / 100 : 0;
+            ctx.fillStyle = dryFactor > 0.6 ? '#070a10' : '#081221';
+            ctx.fillRect(lensX - lensR, lensY - lensR, lensR * 2, lensR * 2);
+
+            const thermalSpeed = 0.5 + ((state.temp - 25) / 75) * 2.6 + (state.isStirring ? 1.4 : 0);
+            const mobility = 1 - dryFactor * 0.92;
+
+            // 1. Dibujar Moléculas de Agua (200 ml H2O)
+            const visibleWaterCount = Math.round(waterMolecules.length * state.waterRemaining);
+            for (let i = 0; i < waterMolecules.length; i++) {
+                const wm = waterMolecules[i];
+                if (i >= visibleWaterCount) {
+                    // Evaporación ascendente en Etapas 4 y 5
+                    wm.y -= 1.9;
+                    if (wm.y < lensY - lensR) wm.y = lensY + lensR * 0.5;
+                } else {
+                    wm.x += wm.vx * thermalSpeed * mobility;
+                    wm.y += wm.vy * thermalSpeed * mobility;
+                    wm.rot += 0.04 * thermalSpeed * mobility;
+
+                    const dx = wm.x - lensX;
+                    const dy = wm.y - lensY;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist > lensR - 14) {
+                        wm.vx = -dx / dist * Math.abs(wm.vx || 1.2);
+                        wm.vy = -dy / dist * Math.abs(wm.vy || 1.2);
+                    }
+                }
+
+                const alpha = i >= visibleWaterCount ? 0.32 : 0.92;
+                ctx.save();
+                ctx.translate(wm.x, wm.y);
+                ctx.rotate(wm.rot);
+                ctx.globalAlpha = alpha;
+
+                // Oxígeno (rojo)
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath();
+                ctx.arc(0, 0, 5.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Dos Hidrógenos (blanco)
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(5, -4, 3, 0, Math.PI * 2);
+                ctx.arc(5, 4, 3, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (state.showLabels && i === 0) {
+                    ctx.rotate(-wm.rot);
+                    ctx.fillStyle = '#fca5a5';
+                    ctx.font = 'bold 10px Inter, sans-serif';
+                    ctx.fillText('H₂O', 9, -6);
+                }
+                ctx.restore();
+            }
+
+            // 2. Actualizar y Dibujar Cadenas de Almidón (30 g: Amilosa / Amilopectina)
+            const expandFactor = 0.55 + state.gelatinization * 0.75 + (state.glycerin / 30) * 0.35 - dryFactor * 0.28 + state.stretchAmount * 0.35;
+            const branchesCut = state.step >= 2 && state.hydrolysis >= 0.45;
+
+            polymerChains.forEach((chain, cIdx) => {
+                chain.cx += chain.vx * thermalSpeed * 0.45 * mobility;
+                chain.cy += chain.vy * thermalSpeed * 0.45 * mobility;
+
+                const dCenter = Math.hypot(chain.cx - lensX, chain.cy - lensY);
+                if (dCenter > lensR * 0.62) {
+                    chain.vx *= -1;
+                    chain.cy += (lensY - chain.cy) * 0.05;
+                }
+
+                chain.nodes.forEach((node, nIdx) => {
+                    const wave = Math.sin(state.time * (1.5 + state.gelatinization * 3) + nIdx * 0.8 + chain.phase) * (4 + state.gelatinization * 6) * mobility;
+                    const coilFactor = 1 - state.gelatinization * 0.82;
+                    const targetOx = (nIdx - 3) * (13 * expandFactor) + Math.cos(nIdx * 1.5) * 10 * coilFactor;
+                    const targetOy = wave + Math.sin(nIdx * 1.5) * 12 * coilFactor;
+
+                    node.x = chain.cx + targetOx;
+                    node.y = chain.cy + targetOy;
+                });
+
+                // Enlaces glucosídicos principales
+                ctx.strokeStyle = state.temp >= 98 ? '#78350f' : '#ffd100';
+                ctx.lineWidth = 4.5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                chain.nodes.forEach((n, idx) => {
+                    if (idx === 0) ctx.moveTo(n.x, n.y);
+                    else ctx.lineTo(n.x, n.y);
+                });
+                ctx.stroke();
+
+                // Ramificaciones α-1,6 de Amilopectina (se cortan con los 15 ml de Vinagre)
+                chain.branches.forEach(br => {
+                    const base = chain.nodes[br.nodeIdx];
+                    if (!branchesCut) {
+                        const bx = base.x + Math.cos(br.angle) * br.len;
+                        const by = base.y + Math.sin(br.angle) * br.len;
+                        ctx.strokeStyle = '#ff6b00';
+                        ctx.lineWidth = 3.5;
+                        ctx.beginPath();
+                        ctx.moveTo(base.x, base.y);
+                        ctx.lineTo(bx, by);
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#ff6b00';
+                        ctx.beginPath();
+                        ctx.arc(bx, by, 5, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        if (state.showLabels && cIdx === 0 && br.nodeIdx === 2) {
+                            ctx.fillStyle = '#fdba74';
+                            ctx.font = 'bold 10px Inter, sans-serif';
+                            ctx.fillText('Amilopectina', bx + 6, by - 4);
+                        }
+                    } else if (br.cutAnim < 1) {
+                        br.cutAnim += 0.04;
+                        ctx.strokeStyle = `rgba(232, 121, 249, ${1 - br.cutAnim})`;
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(base.x, base.y, br.cutAnim * 18, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+                });
+
+                // Monómeros de Glucosa
+                chain.nodes.forEach((n, idx) => {
+                    ctx.fillStyle = state.temp >= 98 ? '#451a03' : '#ffd100';
+                    ctx.beginPath();
+                    ctx.arc(n.x, n.y, 5.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#000000';
+                    ctx.lineWidth = 1.2;
+                    ctx.stroke();
+
+                    if (state.showLabels && cIdx === 0 && idx === 6) {
+                        ctx.fillStyle = '#fde047';
+                        ctx.font = 'bold 10px Inter, sans-serif';
+                        ctx.fillText(branchesCut ? 'Amilosa (Lineal)' : 'Almidón', n.x + 8, n.y + 4);
+                    }
+                });
+            });
+
+            // 3. Dibujar Puentes de Hidrógeno (Líneas punteadas Cian entre cadenas)
+            if (state.showHBonds) {
+                ctx.strokeStyle = 'rgba(0, 210, 255, 0.72)';
+                ctx.setLineDash([3, 3]);
+                ctx.lineWidth = 1.6;
+                const maxDist = 42 + state.hBondsLevel * 28;
+
+                for (let i = 0; i < polymerChains.length; i++) {
+                    for (let j = i + 1; j < polymerChains.length; j++) {
+                        const nA = polymerChains[i].nodes[3];
+                        const nB = polymerChains[j].nodes[3];
+                        const d = Math.hypot(nA.x - nB.x, nA.y - nB.y);
+                        if (d < maxDist) {
+                            ctx.beginPath();
+                            ctx.moveTo(nA.x, nA.y);
+                            ctx.lineTo(nB.x, nB.y);
+                            ctx.stroke();
+
+                            if (state.showLabels && i === 0 && j === 1) {
+                                ctx.fillStyle = '#00d2ff';
+                                ctx.font = 'bold 9px Inter, sans-serif';
+                                ctx.fillText('Puente H', (nA.x + nB.x) / 2, (nA.y + nB.y) / 2 - 4);
+                            }
+                        }
+                    }
+                }
+                ctx.setLineDash([]);
+            }
+
+            // 4. Dibujar Iones H+ del Vinagre (visible a partir de Etapa 2 o si >0 ml)
+            if (state.step >= 2) {
+                acidIons.forEach((ion, idx) => {
+                    ion.x += ion.vx * thermalSpeed * mobility;
+                    ion.y += ion.vy * thermalSpeed * mobility;
+                    const dx = ion.x - lensX;
+                    const dy = ion.y - lensY;
+                    if (Math.hypot(dx, dy) > lensR - 12) {
+                        ion.vx *= -1;
+                        ion.vy *= -1;
+                    }
+
+                    ctx.fillStyle = '#e879f9';
+                    ctx.beginPath();
+                    ctx.arc(ion.x, ion.y, 4.2, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    if (state.showLabels && idx === 0) {
+                        ctx.fillStyle = '#f5d0fe';
+                        ctx.font = 'bold 10px Inter, sans-serif';
+                        ctx.fillText('H⁺ (Vinagre)', ion.x + 6, ion.y + 3);
+                    }
+                });
+
+                // 5. Dibujar Moléculas de Glicerina (C3H8O3)
+                glycerinMols.forEach((gly, idx) => {
+                    gly.x += gly.vx * thermalSpeed * 0.7 * mobility;
+                    gly.y += gly.vy * thermalSpeed * 0.7 * mobility;
+                    gly.rot += 0.02 * mobility;
+                    const dx = gly.x - lensX;
+                    const dy = gly.y - lensY;
+                    if (Math.hypot(dx, dy) > lensR - 16) {
+                        gly.vx *= -1;
+                        gly.vy *= -1;
+                    }
+
+                    ctx.save();
+                    ctx.translate(gly.x, gly.y);
+                    ctx.rotate(gly.rot);
+                    ctx.fillStyle = '#10b981';
+                    ctx.strokeStyle = '#a7f3d0';
+                    ctx.lineWidth = 1;
+                    for (let k = -1; k <= 1; k++) {
+                        ctx.beginPath();
+                        ctx.arc(k * 6, 0, 3.8, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                    }
+                    if (state.showLabels && idx === 0) {
+                        ctx.rotate(-gly.rot);
+                        ctx.fillStyle = '#6ee7b7';
+                        ctx.font = 'bold 10px Inter, sans-serif';
+                        ctx.fillText('Glicerina', 12, -5);
+                    }
+                    ctx.restore();
+                });
+            }
+
+            ctx.restore(); // Fin del clip circular
+
+            // Aro exterior metálico/neón de la Lupa Molecular estilo PhET
+            ctx.strokeStyle = '#00d2ff';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(lensX, lensY, lensR, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(0, 210, 255, 0.25)';
+            ctx.lineWidth = 8;
+            ctx.beginPath();
+            ctx.arc(lensX, lensY, lensR + 4, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+
+        // =====================================================================
+        // 7. INTERACCIÓN TÁCTIL / RATÓN EN EL CANVAS (ESTIRAR BIOPLÁSTICO)
+        // =====================================================================
+        canvas.addEventListener('pointerdown', () => {
+            if (state.step >= 4 && state.dryProgress >= 75) {
+                state.isDraggingStretch = true;
+                state.stretchTarget = 1.0;
+                playTone(520, 'sine', 0.1);
+            }
+        });
+        window.addEventListener('pointerup', () => {
+            if (state.isDraggingStretch) {
+                state.isDraggingStretch = false;
+                state.stretchTarget = 0;
+            }
+        });
+
+        // =====================================================================
+        // 8. BUCLE PRINCIPAL DE ANIMACIÓN (60 FPS)
+        // =====================================================================
+        let lastTime = 0;
+        function mainLoop(timestamp) {
+            if (!lastTime) lastTime = timestamp;
+            const dt = Math.min(0.08, (timestamp - lastTime) / 1000);
+            lastTime = timestamp;
+
+            if (!state.isPaused) {
+                updateMetrics(dt);
+                drawSimulation();
+            }
+
+            requestAnimationFrame(mainLoop);
+        }
+
+        window.onload = function () {
+            resizeCanvas();
+            syncUIWithState();
+            rebuildMolecules();
+            requestAnimationFrame(mainLoop);
+        };
+    </script>
+</body>
+</html>
